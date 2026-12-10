@@ -20,6 +20,15 @@
 				}
 			},
 			{
+				"name": "rc_actor",
+				"type": "bigint",
+				"options": {
+					"unsigned": true,
+					"notnull": true,
+					"default": 0
+				}
+			},
+			{
 				"name": "rc_timestamp",
 				"type": "mwtimestamp",
 				"options": {
@@ -39,6 +48,13 @@
 				"name": "rc_user_id",
 				"columns": [
 					"rc_user_id"
+				],
+				"unique": false
+			},
+			{
+				"name": "rc_actor",
+				"columns": [
+					"rc_actor"
 				],
 				"unique": false
 			}

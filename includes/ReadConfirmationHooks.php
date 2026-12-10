@@ -47,17 +47,18 @@ class ReadConfirmationHooks {
 			return true;
 		}
 
+		$dbw = $services->getDBLoadBalancer()->getConnection( DB_PRIMARY );
 		$aRow = [
 			'rc_rev_id' => $revision->getId(),
-			'rc_user_id' => $user->getId()
+			'rc_actor' => $services->getActorNormalization()->acquireActorId( $user, $dbw )
 		];
 
-		$dbw = $services->getDBLoadBalancer()->getConnection( DB_PRIMARY );
 		$dbw->delete(
 			'bs_readconfirmation',
 			$aRow,
 			__METHOD__
 		);
+		$aRow['rc_user_id'] = $user->getId();
 		$aRow['rc_timestamp'] = wfTimestampNow();
 		$dbw->insert(
 			'bs_readconfirmation',

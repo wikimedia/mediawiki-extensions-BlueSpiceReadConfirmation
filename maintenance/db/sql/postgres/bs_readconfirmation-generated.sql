@@ -4,9 +4,12 @@
 -- See https://www.mediawiki.org/wiki/Manual:Schema_changes
 CREATE TABLE bs_readconfirmation (
   rc_rev_id INT NOT NULL, rc_user_id INT NOT NULL,
+  rc_actor BIGINT DEFAULT 0 NOT NULL,
   rc_timestamp TIMESTAMPTZ NOT NULL
 );
 
 CREATE INDEX rc_rev_id ON bs_readconfirmation (rc_rev_id);
 
 CREATE INDEX rc_user_id ON bs_readconfirmation (rc_user_id);
+
+CREATE INDEX rc_actor ON bs_readconfirmation (rc_actor);

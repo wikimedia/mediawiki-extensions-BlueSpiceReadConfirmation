@@ -79,7 +79,8 @@
 	"AutoloadClasses": {
 		"ReadConfirmationHooks": "includes/ReadConfirmationHooks.php",
 		"ReadConfirmationPageAssignmentHooks": "includes/ReadConfirmationPageAssignmentHooks.php",
-		"BSApiReadConfirmationTasks": "includes/api/BSApiReadConfirmationTasks.php"
+		"BSApiReadConfirmationTasks": "includes/api/BSApiReadConfirmationTasks.php",
+		"PopulateBSReadConfirmationActor": "maintenance/PopulateBSReadConfirmationActor.php"
 	},
 	"ExtensionFunctions": [
 		"BlueSpice\\ReadConfirmation\\TriggerRegistration::addNotificationTrigger",

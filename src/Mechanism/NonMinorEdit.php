@@ -12,6 +12,7 @@ use Exception;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Title\Title;
+use MediaWiki\User\ActorNormalization;
 use MediaWiki\User\User;
 use MWStake\MediaWiki\Component\DataStore\ReaderParams;
 use MWStake\MediaWiki\Component\Events\Notifier;
@@ -47,6 +48,9 @@ class NonMinorEdit implements IMechanism {
 	/** @var MediaWikiServices */
 	protected $services = null;
 
+	/** @var ActorNormalization */
+	protected $actorNormalization;
+
 	/**
 	 * @return NonMinorEdit
 	 */
@@ -60,7 +64,8 @@ class NonMinorEdit implements IMechanism {
 			$dbLoadBalancer,
 			$wgNamespacesWithEnabledReadConfirmation,
 			$assignmentFactory,
-			$notifier
+			$notifier,
+			$services->getActorNormalization()
 		);
 	}
 
@@ -70,12 +75,15 @@ class NonMinorEdit implements IMechanism {
 	 * @param array $enabledNamespaces
 	 * @param AssignmentFactory $assignmentFactory
 	 * @param Notifier $notifier
+	 * @param ActorNormalization $actorNormalization
 	 */
-	protected function __construct( $dbLoadBalancer, $enabledNamespaces, $assignmentFactory, Notifier $notifier ) {
+	protected function __construct( $dbLoadBalancer, $enabledNamespaces, $assignmentFactory, Notifier $notifier,
+		ActorNormalization $actorNormalization ) {
 		$this->dbLoadBalancer = $dbLoadBalancer;
 		$this->enabledNamespaces = $enabledNamespaces;
 		$this->assignmentFactory = $assignmentFactory;
 		$this->notifier = $notifier;
+		$this->actorNormalization = $actorNormalization;
 		$this->services = MediaWikiServices::getInstance();
 	}
 
@@ -197,18 +205,20 @@ class NonMinorEdit implements IMechanism {
 			return false;
 		}
 
+		$dbw = $this->dbLoadBalancer->getConnection( DB_PRIMARY );
 		$row = [
 			'rc_rev_id' => $this->revisionId,
-			'rc_user_id' => $user->getId()
+			'rc_actor' => $this->actorNormalization->acquireActorId( $user, $dbw )
 		];
 
-		$this->dbLoadBalancer->getConnection( DB_PRIMARY )->delete(
+		$dbw->delete(
 			'bs_readconfirmation',
 			$row,
 			__METHOD__
 		);
+		$row[ 'rc_user_id' ] = $user->getId();
 		$row[ 'rc_timestamp' ] = wfTimestampNow();
-		$this->dbLoadBalancer->getConnection( DB_PRIMARY )->insert(
+		$dbw->insert(
 			'bs_readconfirmation',
 			$row,
 			__METHOD__
@@ -241,33 +251,37 @@ class NonMinorEdit implements IMechanism {
 		$res = $this->dbLoadBalancer->getConnection( DB_REPLICA )->select(
 			[
 				'revision',
-				'bs_readconfirmation'
+				'bs_readconfirmation',
+				'actor'
 			],
 			[
 				'latest_rev' => 'MAX(rc_rev_id)',
 				'rev_page',
-				'rc_user_id'
+				'actor_user'
 			],
 			[
-				'rc_user_id' => $userIds
+				'actor_user' => $userIds
 			],
 			__METHOD__,
 			[
 				'GROUP BY' => [
 					'rev_page',
-					'rc_user_id'
+					'actor_user'
 				]
 			],
 			[
 				'bs_readconfirmation' => [
 					'INNER JOIN', 'rc_rev_id = rev_id'
+				],
+				'actor' => [
+					'INNER JOIN', 'actor_id = rc_actor'
 				]
 			]
 		);
 
 		$latestRevs = [];
 		foreach ( $res as $row ) {
-			$latestRevs[ (int)$row->rc_user_id ][ (int)$row->rev_page ] = (int)$row->latest_rev;
+			$latestRevs[ (int)$row->actor_user ][ (int)$row->rev_page ] = (int)$row->latest_rev;
 		}
 
 		return $latestRevs;
@@ -405,11 +419,18 @@ class NonMinorEdit implements IMechanism {
 	private function getUserReadRevisions( $userIds = [] ) {
 		$conds = [];
 		if ( !empty( $userIds ) ) {
-			$conds['rc_user_id'] = $userIds;
+			$conds['actor_user'] = $userIds;
 		}
 		$res = $this->dbLoadBalancer
 			->getConnection( DB_REPLICA )
-			->select( 'bs_readconfirmation', '*', $conds, __METHOD__ );
+			->select(
+				[ 'bs_readconfirmation', 'actor' ],
+				[ 'rc_rev_id', 'rc_timestamp', 'actor_user' ],
+				$conds,
+				__METHOD__,
+				[],
+				[ 'actor' => [ 'INNER JOIN', 'actor_id = rc_actor' ] ]
+			);
 
 		$readRevisions = [];
 		foreach ( $res as $row ) {
@@ -417,7 +438,7 @@ class NonMinorEdit implements IMechanism {
 			if ( !isset( $readRevisions[ $revId ] ) ) {
 				$readRevisions[ $revId ] = [];
 			}
-			$readRevisions[ $revId ][ (int)$row->rc_user_id ] = $row->rc_timestamp;
+			$readRevisions[ $revId ][ (int)$row->actor_user ] = $row->rc_timestamp;
 		}
 
 		return $readRevisions;

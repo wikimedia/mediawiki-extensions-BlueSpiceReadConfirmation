@@ -5,7 +5,9 @@
 CREATE TABLE /*_*/bs_readconfirmation (
   rc_rev_id INT UNSIGNED NOT NULL,
   rc_user_id INT UNSIGNED NOT NULL,
+  rc_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   rc_timestamp BINARY(14) NOT NULL,
   INDEX rc_rev_id (rc_rev_id),
-  INDEX rc_user_id (rc_user_id)
+  INDEX rc_user_id (rc_user_id),
+  INDEX rc_actor (rc_actor)
 ) /*$wgDBTableOptions*/;

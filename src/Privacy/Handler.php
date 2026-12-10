@@ -41,12 +41,17 @@ class Handler implements IPrivacyHandler {
 	 * @return Status
 	 */
 	public function delete( User $userToDelete, User $deletedUser ) {
-		$this->db->update(
-			'bs_readconfirmation',
-			[ 'rc_user_id' => $deletedUser->getId() ],
-			[ 'rc_user_id' => $userToDelete->getId() ],
-			__METHOD__
-		);
+		if ( $userToDelete->getActorId() ) {
+			$this->db->update(
+				'bs_readconfirmation',
+				[
+					'rc_user_id' => $deletedUser->getId(),
+					'rc_actor' => $deletedUser->getActorId()
+				],
+				[ 'rc_actor' => $userToDelete->getActorId() ],
+				__METHOD__
+			);
+		}
 
 		return Status::newGood();
 	}
@@ -61,10 +66,15 @@ class Handler implements IPrivacyHandler {
 		if ( !in_array( Transparency::DATA_TYPE_WORKING, $types ) ) {
 			return Status::newGood( [] );
 		}
+		if ( !$user->getActorId() ) {
+			return Status::newGood( [
+				Transparency::DATA_TYPE_WORKING => []
+			] );
+		}
 		$res = $this->db->select(
 			'bs_readconfirmation',
 			'*',
-			[ 'rc_user_id' => $user->getId() ],
+			[ 'rc_actor' => $user->getActorId() ],
 			__METHOD__
 		);
 
