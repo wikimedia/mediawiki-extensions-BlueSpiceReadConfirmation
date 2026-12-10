@@ -1,0 +1,111 @@
+{
+	"comment": "Add rc_actor column to bs_readconfirmation",
+	"before": {
+		"name": "bs_readconfirmation",
+		"comment": "BlueSpiceReadConfirmation - Stores information about which revision was read by a user",
+		"columns": [
+			{
+				"name": "rc_rev_id",
+				"type": "integer",
+				"options": {
+					"unsigned": true,
+					"notnull": true
+				}
+			},
+			{
+				"name": "rc_user_id",
+				"type": "integer",
+				"options": {
+					"unsigned": true,
+					"notnull": true
+				}
+			},
+			{
+				"name": "rc_timestamp",
+				"type": "mwtimestamp",
+				"options": {
+					"notnull": true
+				}
+			}
+		],
+		"indexes": [
+			{
+				"name": "rc_rev_id",
+				"columns": [
+					"rc_rev_id"
+				],
+				"unique": false
+			},
+			{
+				"name": "rc_user_id",
+				"columns": [
+					"rc_user_id"
+				],
+				"unique": false
+			}
+		],
+		"pk": []
+	},
+	"after": {
+		"name": "bs_readconfirmation",
+		"comment": "BlueSpiceReadConfirmation - Stores information about which revision was read by a user",
+		"columns": [
+			{
+				"name": "rc_rev_id",
+				"type": "integer",
+				"options": {
+					"unsigned": true,
+					"notnull": true
+				}
+			},
+			{
+				"name": "rc_user_id",
+				"type": "integer",
+				"options": {
+					"unsigned": true,
+					"notnull": true
+				}
+			},
+			{
+				"name": "rc_actor",
+				"type": "bigint",
+				"options": {
+					"unsigned": true,
+					"notnull": true,
+					"default": 0
+				}
+			},
+			{
+				"name": "rc_timestamp",
+				"type": "mwtimestamp",
+				"options": {
+					"notnull": true
+				}
+			}
+		],
+		"indexes": [
+			{
+				"name": "rc_rev_id",
+				"columns": [
+					"rc_rev_id"
+				],
+				"unique": false
+			},
+			{
+				"name": "rc_user_id",
+				"columns": [
+					"rc_user_id"
+				],
+				"unique": false
+			},
+			{
+				"name": "rc_actor",
+				"columns": [
+					"rc_actor"
+				],
+				"unique": false
+			}
+		],
+		"pk": []
+	}
+}

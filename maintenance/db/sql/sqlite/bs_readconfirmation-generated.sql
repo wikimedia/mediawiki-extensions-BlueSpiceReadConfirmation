@@ -5,9 +5,12 @@
 CREATE TABLE /*_*/bs_readconfirmation (
   rc_rev_id INTEGER UNSIGNED NOT NULL,
   rc_user_id INTEGER UNSIGNED NOT NULL,
+  rc_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   rc_timestamp BLOB NOT NULL
 );
 
 CREATE INDEX rc_rev_id ON /*_*/bs_readconfirmation (rc_rev_id);
 
 CREATE INDEX rc_user_id ON /*_*/bs_readconfirmation (rc_user_id);
+
+CREATE INDEX rc_actor ON /*_*/bs_readconfirmation (rc_actor);

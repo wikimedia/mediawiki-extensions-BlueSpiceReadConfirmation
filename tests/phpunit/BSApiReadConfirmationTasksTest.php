@@ -151,8 +151,12 @@ class BSApiReadConfirmationTasksTest extends BSApiTasksTestBase {
 		$this->assertTrue( $oResponse->success, 'Confirm task failed' );
 
 		$this->newSelectQueryBuilder()
-			->select( [ 'rc_rev_id', 'rc_user_id' ] )
+			->select( [ 'rc_rev_id', 'rc_user_id', 'rc_actor' ] )
 			->from( 'bs_readconfirmation' )
-			->assertRowValue( [ $oWikiPage->getRevisionRecord()->getId(), $oExecutingUser->getId() ] );
+			->assertRowValue( [
+				$oWikiPage->getRevisionRecord()->getId(),
+				$oExecutingUser->getId(),
+				$oExecutingUser->getActorId()
+			] );
 	}
 }

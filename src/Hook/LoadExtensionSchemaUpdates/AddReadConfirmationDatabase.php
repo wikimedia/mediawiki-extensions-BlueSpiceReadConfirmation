@@ -3,6 +3,7 @@
 namespace BlueSpice\ReadConfirmation\Hook\LoadExtensionSchemaUpdates;
 
 use BlueSpice\Hook\LoadExtensionSchemaUpdates;
+use PopulateBSReadConfirmationActor;
 
 class AddReadConfirmationDatabase extends LoadExtensionSchemaUpdates {
 	/**
@@ -16,6 +17,12 @@ class AddReadConfirmationDatabase extends LoadExtensionSchemaUpdates {
 			'bs_readconfirmation',
 			"$dir/maintenance/db/sql/$dbType/bs_readconfirmation-generated.sql"
 		);
+		$this->updater->addExtensionField(
+			'bs_readconfirmation',
+			'rc_actor',
+			"$dir/maintenance/db/sql/$dbType/bs_readconfirmation_actor_patch-generated.sql"
+		);
+		$this->updater->addPostDatabaseUpdateMaintenance( PopulateBSReadConfirmationActor::class );
 		return true;
 	}
 
