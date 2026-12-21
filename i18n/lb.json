@@ -11,6 +11,7 @@
 	"bs-readconfirmation-confirm-read-checkbox-label": "Jo, ech hunn dës Säit ganz gelies.",
 	"bs-readconfirmation-confirm-read-button-label": "Confirméieren",
 	"bs-readconfirmation-api-error-no-non-minor-revision": "Keng Versioune fonnt",
+	"echo-pref-tooltip-bs-readconfirmation-cat": "Mech informéieren, wann ech oppe Liesconfirmatiounen hunn",
 	"notification-bs-readconfirmation-remind-daily-body": "Confirméiert wgl., datt Dir $1 gelies hutt.",
 	"bs-readconfirmation-disabled-ns-short": "Desaktivéiert",
 	"bs-readconfirmation-graphicallist-btn-read": "Liesen",
